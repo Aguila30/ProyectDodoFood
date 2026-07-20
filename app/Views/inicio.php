@@ -148,7 +148,7 @@
                 <a href="#" class="social-icon" title="Facebook"><i class="fab fa-facebook-f"></i></a>
                 <a href="https://www.instagram.com/its_dodo_food?igsh=MWZra2ZnMnV2dGE5aQ==" class="social-icon" title="Instagram"><i class="fab fa-instagram"></i></a>
             </div>
-            <div class="footer-text">&copy; <?= date('Y') ?> DodoFood. Todos los derechos reservados.</div>
+            <div class="footer-text">&copy; <?= date('Y') ?> DodoFood. Todos los derechos reservados. - Contacto 246 143 4577</div>
         </div>
     </footer>
 
