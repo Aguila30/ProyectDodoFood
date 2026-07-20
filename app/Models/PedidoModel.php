@@ -19,7 +19,9 @@ class PedidoModel extends Model
         'id_restaurante', 
         'total', 
         'estado', 
-        'fecha_pedido'
+        'fecha_pedido',
+        'observaciones',
+        'mp_payment_id'
     ];
 
     // 4. Indicamos que use las etiquetas de tiempo automáticas si las tenemos

@@ -21,7 +21,6 @@
             100% { background-position: 0% 50%; }
         }
         
-        /* --- FONDO ANIMADO DE COMIDA FLOTANTE --- */
         .bg-bubbles {
             position: fixed;
             top: 0;
@@ -58,13 +57,6 @@
             100% { transform: translateY(-1200px) rotate(600deg); opacity: 0; }
         }
 
-        .navbar {
-            background: rgba(193, 18, 31, 0.6) !important;
-            backdrop-filter: blur(10px);
-            border-bottom: 1px solid rgba(255,255,255,0.1);
-            position: relative;
-            z-index: 2;
-        }
         .edit-container { position: relative; z-index: 2; max-width: 600px; margin: 50px auto; background: rgba(255, 255, 255, 0.85); padding: 40px; border-radius: 25px; box-shadow: 0 20px 50px rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.4); border-top: 5px solid #FF9F1C; backdrop-filter: blur(15px); }
         .form-group { margin-bottom: 20px; }
         .form-group label { display: block; font-weight: bold; color: #555; margin-bottom: 8px; }
@@ -80,31 +72,8 @@
 </head>
 <body>
 
-    <div class="navbar">
-        <div class="navbar-top">
-            <div class="logo-badge">
-                <div class="logo-icon"><img src="<?= base_url('img/dodo_realista.png') ?>" alt="Dodo Logo"></div>
-                <div class="logo-text">Dodo<span>Food</span></div>
-            </div>
-            <div class="nav-user-links">
-                <?php if(session('isLoggedIn')): ?>
-                    <a href="<?= base_url('usuario/perfil') ?>" title="Mi Perfil"><i class="fas fa-user-circle"></i> Mi perfil</a>
-                    <a href="<?= base_url('logout') ?>" style="color: #FFD166;">Cerrar Sesión</a>
-                <?php else: ?>
-                    <a href="<?= base_url('login') ?>">Iniciar Sesión</a>
-                    <a href="<?= base_url('registro') ?>" style="color: #FFD166;">Crear Cuenta</a>
-                <?php endif; ?>
-            </div>
-        </div>
-        <div class="navbar-bottom">
-            <a href="<?= base_url('/') ?>"><i class="fas fa-home"></i> Inicio</a>
-            <a href="<?= base_url('locales') ?>"><i class="fas fa-store"></i> Catálogo</a>
-            <form class="search-bar" action="<?= base_url('locales') ?>" method="GET">
-                <input type="text" name="q" placeholder="Buscar negocio..." required>
-                <button type="submit"><i class="fas fa-search"></i></button>
-            </form>
-        </div>
-    </div>
+    <!-- 🌟 BARRA MAESTRA INYECTADA AQUÍ -->
+    <?= $this->include('navbar') ?>
 
     <div class="edit-container">
         <h2 style="color: #C1121F; text-align: center; margin-top: 0;"><i class="fas fa-user-circle"></i> Mi Perfil</h2>
@@ -136,7 +105,14 @@
             </div>
             
             <button type="submit" class="btn-save"><i class="fas fa-save"></i> Guardar Cambios</button>
-            <div style="text-align: center; margin-top: 25px;"><a href="<?= base_url('/') ?>" style="color: #e63946; text-decoration: none; font-weight: bold; font-size: 15px;"><i class="fas fa-arrow-left"></i> Volver al Inicio</a></div>
+            
+            <div style="text-align: center; margin-top: 25px;">
+                <?php if(session('rol') === 'dueno'): ?>
+                    <a href="<?= base_url('panel_dueno') ?>" style="color: #e63946; text-decoration: none; font-weight: bold; font-size: 15px;"><i class="fas fa-arrow-left"></i> Volver al Panel</a>
+                <?php else: ?>
+                    <a href="<?= base_url('/') ?>" style="color: #e63946; text-decoration: none; font-weight: bold; font-size: 15px;"><i class="fas fa-arrow-left"></i> Volver al Inicio</a>
+                <?php endif; ?>
+            </div>
         </form>
     </div>
 </body>

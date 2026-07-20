@@ -8,7 +8,6 @@
     <style>
         body { margin: 0; padding: 0; background-color: #f4f7f6; display: flex; height: 100vh; overflow: hidden; }
         
-        /* --- MENÚ LATERAL (SIDEBAR) --- */
         .sidebar { width: 260px; background: #C1121F; color: white; display: flex; flex-direction: column; box-shadow: 4px 0 15px rgba(0,0,0,0.1); z-index: 10; }
         .sidebar-header { padding: 30px 20px; text-align: center; border-bottom: 1px solid rgba(255,255,255,0.1); }
         .sidebar-menu { list-style: none; padding: 0; margin: 20px 0; flex: 1; }
@@ -17,31 +16,26 @@
         .sidebar-menu a:hover, .sidebar-menu a.active { background: rgba(255,255,255,0.1); color: #FFD166; border-left-color: #FFD166; }
         .sidebar-footer { padding: 20px; border-top: 1px solid rgba(255,255,255,0.1); }
         
-        /* --- ÁREA PRINCIPAL --- */
         .main-content { flex: 1; display: flex; flex-direction: column; overflow-y: auto; }
         .topbar { background: white; padding: 20px 30px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
         .content-area { padding: 30px; flex: 1; }
         
-        /* Pestañas (Ocultar / Mostrar) */
         .tab-section { display: none; animation: fadeIn 0.4s; }
         .tab-section.active { display: block; }
         @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
 
-        /* Tarjetas de Estadísticas */
         .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; margin-bottom: 30px; }
         .stat-card { background: white; padding: 25px; border-radius: 12px; display: flex; align-items: center; gap: 20px; box-shadow: 0 5px 15px rgba(0,0,0,0.05); border-left: 5px solid #F77F00; }
         .stat-card i { font-size: 40px; color: #C1121F; opacity: 0.8; }
         .stat-info h3 { margin: 0; color: #888; font-size: 14px; text-transform: uppercase; }
         .stat-info p { margin: 5px 0 0 0; font-size: 28px; font-weight: 900; color: #333; }
 
-        /* Tablas */
         .table-card { background: white; padding: 25px; border-radius: 12px; box-shadow: 0 5px 15px rgba(0,0,0,0.05); }
         table { width: 100%; border-collapse: collapse; margin-top: 15px; }
         th, td { padding: 15px; text-align: left; border-bottom: 1px solid #eee; }
         th { background-color: #f8f9fa; color: #C1121F; font-weight: 600; text-transform: uppercase; font-size: 13px; }
         tr:hover { background-color: #fdfdfd; }
         
-        /* Insignias y Botones de Acción */
         .badge { padding: 5px 10px; border-radius: 20px; font-size: 12px; font-weight: bold; }
         .badge-dueno { background: #FFD166; color: #C1121F; }
         .badge-cliente { background: #D8E2DC; color: #444; }
@@ -58,20 +52,7 @@
         .btn-delete:hover { background: #d90429; transform: scale(1.05); }
     </style>
 </head>
-<body class="fondo-animado">
-    <div class="bg-bubbles">
-        <i class="fas fa-hamburger"></i>
-        <i class="fas fa-pizza-slice"></i>
-        <i class="fas fa-ice-cream"></i>
-        <i class="fas fa-hotdog"></i>
-        <i class="fas fa-pepper-hot"></i>
-        <i class="fas fa-cheese"></i>
-        <i class="fas fa-bacon"></i>
-        <i class="fas fa-cookie"></i>
-        <i class="fas fa-drumstick-bite"></i>
-        <i class="fas fa-carrot"></i>
-    </div>
-    <!-- MENÚ LATERAL -->
+<body>
     <div class="sidebar">
         <div class="sidebar-header">
             <div class="logo-badge" style="margin-bottom: 10px;">
@@ -92,7 +73,6 @@
         </div>
     </div>
 
-    <!-- CONTENIDO PRINCIPAL -->
     <div class="main-content">
         <div class="topbar">
             <h2 style="margin: 0; color: #C1121F; font-size: 20px;">¡Bienvenido, Administrador <?= session('nombre') ?>! 👋</h2>
@@ -100,8 +80,6 @@
         </div>
 
         <div class="content-area">
-            
-            <!-- Notificaciones del servidor -->
             <?php if(session()->getFlashdata('success')): ?>
                 <div style="background-color: #d4edda; color: #155724; padding: 15px; border-radius: 8px; margin-bottom: 20px; border-left: 5px solid #28a745;">
                     <i class="fas fa-check-circle"></i> <?= session()->getFlashdata('success') ?>
@@ -156,7 +134,7 @@
                             <tr>
                                 <td><i class="fas fa-user-circle" style="color: #aaa; margin-right: 8px;"></i> <strong><?= $u['nombre'] ?></strong></td>
                                 <td><?= $u['correo'] ?></td>
-                                <td><span class="badge <?= $u['rol'] == 'dueno' ? 'badge-dueno' : 'badge-cliente' ?>"><?= strtoupper($u['rol']) ?></span></td>
+                                <td><span class="badge <?= $u['rol'] == 'dueno' ? 'badge-dueno' : ($u['rol'] == 'admin' ? 'badge-activo' : 'badge-cliente') ?>"><?= strtoupper($u['rol']) ?></span></td>
                                 <td>
                                     <div class="actions">
                                         <a href="<?= base_url('admin/usuario/editar/' . $u['id_usuario']) ?>" class="btn-action btn-edit" title="Editar"><i class="fas fa-edit"></i></a>
@@ -213,7 +191,6 @@
         </div>
     </div>
 
-    <!-- Script para cambiar entre pestañas suavemente -->
     <script>
         function cambiarPestana(id, elemento) {
             document.querySelectorAll('.tab-section').forEach(sec => sec.classList.remove('active'));

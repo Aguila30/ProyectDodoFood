@@ -3,6 +3,7 @@
 namespace App\Controllers;
 
 use App\Models\PlatilloModel;
+use App\Models\RestauranteModel; // NUEVO: Importamos el modelo del restaurante
 
 class Platillos extends BaseController
 {
@@ -11,8 +12,13 @@ class Platillos extends BaseController
     {
         if (session('rol') !== 'dueno') return redirect()->to(base_url('login'));
         
+        // 🌟 CAMBIO DINÁMICO: Buscamos el local del dueño actual
+        $resModel = new RestauranteModel();
+        $negocio = $resModel->where('id_dueno', session('usuario_id'))->first();
+        if (!$negocio) return redirect()->to(base_url('login'))->with('error', 'No tienes un local asignado.');
+        
         $modelo = new PlatilloModel();
-        $data['platillos'] = $modelo->where('id_restaurante', 1)->findAll(); // Fijo al ID 1 temporalmente
+        $data['platillos'] = $modelo->where('id_restaurante', $negocio['id_restaurante'])->findAll();
         
         return view('dueno_platillos', $data);
     }
@@ -21,8 +27,14 @@ class Platillos extends BaseController
     public function crear()
     {
         if (session('rol') !== 'dueno') return redirect()->to(base_url('login'));
+        
+        // 🌟 CAMBIO DINÁMICO
+        $resModel = new RestauranteModel();
+        $negocio = $resModel->where('id_dueno', session('usuario_id'))->first();
+        if (!$negocio) return redirect()->to(base_url('login'));
+
         $modelo = new PlatilloModel();
-        $data['categorias'] = $modelo->select('categoria')->where('id_restaurante', 1)->distinct()->findAll();
+        $data['categorias'] = $modelo->select('categoria')->where('id_restaurante', $negocio['id_restaurante'])->distinct()->findAll();
         return view('nuevo_platillo', $data);
     }
 
@@ -30,6 +42,12 @@ class Platillos extends BaseController
     public function guardar()
     {
         if (session('rol') !== 'dueno') return redirect()->to(base_url('login'));
+        
+        // 🌟 CAMBIO DINÁMICO
+        $resModel = new RestauranteModel();
+        $negocio = $resModel->where('id_dueno', session('usuario_id'))->first();
+        if (!$negocio) return redirect()->to(base_url('login'));
+
         $modelo = new PlatilloModel();
         
         // 1. Recibimos la imagen del formulario
@@ -38,10 +56,7 @@ class Platillos extends BaseController
 
         // 2. Verificamos que la imagen sea válida y la subimos
         if ($archivoImagen->isValid() && ! $archivoImagen->hasMoved()) {
-            // Le damos un nombre aleatorio para que no choquen los nombres (ej. taco1.jpg y taco1.png)
             $nombreImagen = $archivoImagen->getRandomName();
-            
-            // La movemos a la carpeta que creaste en el preparativo
             $archivoImagen->move('img/platillos', $nombreImagen);
         }
 
@@ -53,12 +68,12 @@ class Platillos extends BaseController
 
         // 3. Preparamos los datos para la base de datos
         $datos = [
-            'id_restaurante'  => 1, // <- HARDCODEADO temporalmente (Taquería El Buen Pastor)
+            'id_restaurante'  => $negocio['id_restaurante'], // 🌟 CAMBIO: Ahora se guarda en el local correcto
             'nombre_platillo' => $this->request->getPost('nombre_platillo'),
             'descripcion'     => $this->request->getPost('descripcion'),
-            'categoria'       => $categoria, // Guardamos la categoría existente o nueva
+            'categoria'       => $categoria, 
             'precio'          => $this->request->getPost('precio'),
-            'imagen_url'      => $nombreImagen, // Guardamos solo el nombre del archivo
+            'imagen_url'      => $nombreImagen, 
             'disponible'      => 1
         ];
 
@@ -74,10 +89,16 @@ class Platillos extends BaseController
     {
         if (session('rol') !== 'dueno') return redirect()->to(base_url('login'));
         
+        // 🌟 CAMBIO DINÁMICO
+        $resModel = new RestauranteModel();
+        $negocio = $resModel->where('id_dueno', session('usuario_id'))->first();
+        if (!$negocio) return redirect()->to(base_url('login'));
+        
         $modelo = new PlatilloModel();
         $data['platillo'] = $modelo->find($id);
-        // Traemos las categorías existentes para mostrarlas en el select
-        $data['categorias'] = $modelo->select('categoria')->where('id_restaurante', 1)->distinct()->findAll();
+        
+        // Traemos las categorías existentes de SU restaurante para el select
+        $data['categorias'] = $modelo->select('categoria')->where('id_restaurante', $negocio['id_restaurante'])->distinct()->findAll();
         
         if (!$data['platillo']) return redirect()->to(base_url('dueno/platillos'))->with('error', 'Platillo no encontrado.');
         
@@ -100,7 +121,7 @@ class Platillos extends BaseController
             'nombre_platillo' => $this->request->getPost('nombre_platillo'), 
             'descripcion'     => $this->request->getPost('descripcion'), 
             'precio'          => $this->request->getPost('precio'),
-            'categoria'       => $categoria // Actualizamos la categoría
+            'categoria'       => $categoria 
         ];
 
         $archivoImagen = $this->request->getFile('imagen');

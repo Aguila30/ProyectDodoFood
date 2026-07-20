@@ -10,5 +10,6 @@ class RestauranteModel extends Model
     protected $primaryKey = 'id_restaurante';
 
     // Los campos que permitiremos que el sistema lea o modifique
-    protected $allowedFields = ['id_dueno', 'nombre_negocio', 'descripcion', 'direccion', 'estatus', 'imagen_url'];
+    protected $allowedFields = ['id_dueno', 'nombre_negocio', 'descripcion', 'direccion', 'estatus', 'imagen_url', 'hora_apertura', 'hora_cierre',
+    'latitud', 'longitud'];
 }

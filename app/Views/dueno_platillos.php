@@ -23,31 +23,9 @@
     </style>
 </head>
 <body class="fondo-animado">
-    <div class="navbar">
-        <div class="navbar-top">
-            <div class="logo-badge">
-                <div class="logo-icon"><img src="<?= base_url('img/dodo_realista.png') ?>" alt="Dodo Logo"></div>
-                <div class="logo-text">Dodo<span>Food</span></div>
-            </div>
-            <div class="nav-user-links">
-                <?php if(session('isLoggedIn')): ?>
-                    <a href="<?= base_url('usuario/perfil') ?>" title="Mi Perfil"><i class="fas fa-user-circle"></i> Mi perfil</a>
-                    <a href="<?= base_url('logout') ?>" style="color: #FFD166;">Cerrar Sesión</a>
-                <?php else: ?>
-                    <a href="<?= base_url('login') ?>">Iniciar Sesión</a>
-                    <a href="<?= base_url('registro') ?>" style="color: #FFD166;">Crear Cuenta</a>
-                <?php endif; ?>
-            </div>
-        </div>
-        <div class="navbar-bottom">
-            <a href="<?= base_url('/') ?>"><i class="fas fa-home"></i> Inicio</a>
-            <a href="<?= base_url('locales') ?>"><i class="fas fa-store"></i> Catálogo</a>
-            <form class="search-bar" action="<?= base_url('locales') ?>" method="GET">
-                <input type="text" name="q" placeholder="Buscar negocio..." required>
-                <button type="submit"><i class="fas fa-search"></i></button>
-            </form>
-        </div>
-    </div>
+    
+    <!-- 🌟 AQUÍ INYECTAMOS LA BARRA MAESTRA -->
+    <?= $this->include('navbar') ?>
 
     <div class="contenedor">
         <div class="platillos-container">
@@ -56,7 +34,6 @@
                 <a href="<?= base_url('platillos/nuevo') ?>" class="btn-llamativo" style="text-decoration: none; padding: 10px 20px;"><i class="fas fa-plus"></i> Nuevo Platillo</a>
             </div>
             
-            <!-- Buscador de Platillos -->
             <div style="margin-bottom: 25px; position: relative;">
                 <i class="fas fa-search" style="position: absolute; left: 15px; top: 50%; transform: translateY(-50%); color: #aaa; font-size: 18px;"></i>
                 <input type="text" id="buscadorPlatillos" class="form-control" placeholder="Buscar platillo por nombre o descripción..." style="padding-left: 45px;" onkeyup="filtrarPlatillos()">
@@ -98,7 +75,6 @@
         </div>
     </div>
 
-    <!-- Script para filtrar la tabla en tiempo real -->
     <script>
         function filtrarPlatillos() {
             let input = document.getElementById("buscadorPlatillos").value.toLowerCase();
@@ -106,13 +82,8 @@
             let rows = table.getElementsByTagName("tr");
 
             for (let i = 0; i < rows.length; i++) {
-                // Si es la fila de "No tienes platillos", la ignoramos (solo tiene 1 columna colspan)
                 if (rows[i].cells.length === 1) continue;
-
-                // Buscamos en la columna del nombre y descripción (índice 1)
                 let textoFila = rows[i].cells[1].textContent.toLowerCase();
-                
-                // Ocultamos o mostramos la fila dependiendo de si coincide con la búsqueda
                 rows[i].style.display = textoFila.includes(input) ? "" : "none";
             }
         }

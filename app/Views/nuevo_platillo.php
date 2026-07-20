@@ -17,31 +17,9 @@
     </style>
 </head>
 <body class="fondo-animado">
-    <div class="navbar">
-        <div class="navbar-top">
-            <div class="logo-badge">
-                <div class="logo-icon"><img src="<?= base_url('img/dodo_realista.png') ?>" alt="Dodo Logo"></div>
-                <div class="logo-text">Dodo<span>Food</span></div>
-            </div>
-            <div class="nav-user-links">
-                <?php if(session('isLoggedIn')): ?>
-                    <a href="<?= base_url('usuario/perfil') ?>" title="Mi Perfil"><i class="fas fa-user-circle"></i> Mi perfil</a>
-                    <a href="<?= base_url('logout') ?>" style="color: #FFD166;">Cerrar Sesión</a>
-                <?php else: ?>
-                    <a href="<?= base_url('login') ?>">Iniciar Sesión</a>
-                    <a href="<?= base_url('registro') ?>" style="color: #FFD166;">Crear Cuenta</a>
-                <?php endif; ?>
-            </div>
-        </div>
-        <div class="navbar-bottom">
-            <a href="<?= base_url('/') ?>"><i class="fas fa-home"></i> Inicio</a>
-            <a href="<?= base_url('locales') ?>"><i class="fas fa-store"></i> Catálogo</a>
-            <form class="search-bar" action="<?= base_url('locales') ?>" method="GET">
-                <input type="text" name="q" placeholder="Buscar negocio..." required>
-                <button type="submit"><i class="fas fa-search"></i></button>
-            </form>
-        </div>
-    </div>
+
+    <!-- 🌟 BARRA MAESTRA INYECTADA AQUÍ -->
+    <?= $this->include('navbar') ?>
 
     <div class="edit-container">
         <h2 style="color: #C1121F; text-align: center; margin-top: 0;"><i class="fas fa-hamburger"></i> Agregar Platillo</h2>
@@ -56,7 +34,6 @@
                 <textarea name="descripcion" class="form-control" rows="3" required placeholder="Incluye piña, cebolla y cilantro..."></textarea>
             </div>
 
-            <!-- Selección de categoría -->
             <div class="form-group">
                 <label for="categoria">Categoría del platillo</label>
                 <select name="categoria" id="categoria" class="form-control">

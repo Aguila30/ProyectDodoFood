@@ -9,7 +9,6 @@ class Admin extends BaseController
 {
     public function index()
     {
-        // Seguridad: Solo el rol 'admin' puede entrar
         if (session('rol') !== 'admin') {
             return redirect()->to(base_url('login'));
         }
@@ -43,8 +42,10 @@ class Admin extends BaseController
         $data = [
             'nombre'   => $this->request->getPost('nombre'),
             'correo'   => $this->request->getPost('correo'),
-            'password' => $this->request->getPost('password'),
-            'rol'      => $this->request->getPost('rol')
+            // SEGURIDAD: Encriptamos la contraseña del usuario creado por el admin
+            'password' => hash('sha256', $this->request->getPost('password')),
+            'rol'      => $this->request->getPost('rol'),
+            'telefono' => $this->request->getPost('telefono') ?: null
         ];
 
         if ($userModel->where('correo', $data['correo'])->first()) {
@@ -68,8 +69,17 @@ class Admin extends BaseController
         if (session('rol') !== 'admin') return redirect()->to(base_url('login'));
         $userModel = new UserModel();
         
-        $data = ['nombre' => $this->request->getPost('nombre'), 'correo' => $this->request->getPost('correo'), 'rol' => $this->request->getPost('rol')];
-        if (!empty($this->request->getPost('password'))) $data['password'] = $this->request->getPost('password');
+        $data = [
+            'nombre' => $this->request->getPost('nombre'), 
+            'correo' => $this->request->getPost('correo'), 
+            'rol' => $this->request->getPost('rol'),
+            'telefono' => $this->request->getPost('telefono') ?: null
+        ];
+        
+        // Si el admin escribió algo, cambiamos la contraseña encriptada
+        if (!empty($this->request->getPost('password'))) {
+            $data['password'] = hash('sha256', $this->request->getPost('password'));
+        }
 
         $userModel->update($id, $data);
         return redirect()->back()->with('success', 'El usuario fue actualizado correctamente.');
@@ -88,7 +98,6 @@ class Admin extends BaseController
     // ============================================
     //        GESTIÓN DE NEGOCIOS
     // ============================================
-    // Alterna el estado del restaurante entre 'abierto' y 'cerrado' (visible/oculto)
     public function toggle_negocio($id)
     {
         if (session('rol') !== 'admin') return $this->response->setJSON(['status' => 'error', 'message' => 'No autorizado']);
@@ -104,35 +113,47 @@ class Admin extends BaseController
         return $this->response->setJSON(['status' => 'error', 'message' => 'Restaurante no encontrado.']);
     }
 
-    // Carga la vista para editar un negocio
     public function editar_negocio($id)
     {
         if (session('rol') !== 'admin') return redirect()->to(base_url('login'));
 
         $resModel = new RestauranteModel();
+        $userModel = new UserModel();
+        
         $data['negocio'] = $resModel->find($id);
+        // Enviamos la lista de posibles dueños para que el admin asigne el local
+        $data['duenos'] = $userModel->where('rol', 'dueno')->findAll();
 
         if (!$data['negocio']) return redirect()->to(base_url('admin/dashboard'))->with('error', 'Negocio no encontrado.');
 
         return view('admin/editar_negocio', $data);
     }
 
-    // Guarda los cambios del negocio en la BD
     public function actualizar_negocio($id)
     {
         if (session('rol') !== 'admin') return redirect()->to(base_url('login'));
         $resModel = new RestauranteModel();
         
-        $resModel->update($id, [
+        $data = [
             'nombre_negocio' => $this->request->getPost('nombre_negocio'),
             'direccion'      => $this->request->getPost('direccion'),
-            'descripcion'    => $this->request->getPost('descripcion')
-        ]);
+            'descripcion'    => $this->request->getPost('descripcion'),
+            'id_dueno'       => $this->request->getPost('id_dueno') // ASIGNACIÓN DEL DUEÑO
+        ];
+
+        // Lógica para actualizar la imagen si el admin sube una
+        $archivoImagen = $this->request->getFile('imagen');
+        if ($archivoImagen && $archivoImagen->isValid() && !$archivoImagen->hasMoved()) {
+            $nombreImagen = $archivoImagen->getRandomName();
+            $archivoImagen->move('img/restaurantes', $nombreImagen);
+            $data['imagen_url'] = $nombreImagen;
+        }
+
+        $resModel->update($id, $data);
 
         return redirect()->back()->with('success', 'El negocio ha sido actualizado correctamente.');
     }
 
-    // Elimina completamente un restaurante de la base de datos
     public function eliminar_negocio($id)
     {
         if (session('rol') !== 'admin') return redirect()->to(base_url('login'));
@@ -145,7 +166,10 @@ class Admin extends BaseController
     public function crear_negocio()
     {
         if (session('rol') !== 'admin') return redirect()->to(base_url('login'));
-        return view('admin/crear_negocio');
+        $userModel = new UserModel();
+        // Enviamos la lista de posibles dueños a la vista
+        $data['duenos'] = $userModel->where('rol', 'dueno')->findAll();
+        return view('admin/crear_negocio', $data);
     }
 
     public function guardar_negocio()
@@ -153,7 +177,13 @@ class Admin extends BaseController
         if (session('rol') !== 'admin') return redirect()->to(base_url('login'));
         $resModel = new RestauranteModel();
         
-        $data = ['nombre_negocio' => $this->request->getPost('nombre_negocio'), 'direccion' => $this->request->getPost('direccion'), 'descripcion' => $this->request->getPost('descripcion'), 'estatus' => 'cerrado'];
+        $data = [
+            'nombre_negocio' => $this->request->getPost('nombre_negocio'), 
+            'direccion'      => $this->request->getPost('direccion'), 
+            'descripcion'    => $this->request->getPost('descripcion'), 
+            'estatus'        => 'cerrado',
+            'id_dueno'       => $this->request->getPost('id_dueno') // ASIGNACIÓN DEL DUEÑO AL CREAR
+        ];
 
         $archivoImagen = $this->request->getFile('imagen');
         if ($archivoImagen && $archivoImagen->isValid() && !$archivoImagen->hasMoved()) {
@@ -164,6 +194,6 @@ class Admin extends BaseController
         
         $resModel->insert($data);
 
-        return redirect()->back()->with('success', 'El nuevo restaurante fue creado y ahora está visible en el sistema.');
+        return redirect()->back()->with('success', 'El nuevo restaurante fue creado y asignado exitosamente.');
     }
 }

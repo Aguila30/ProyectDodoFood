@@ -6,41 +6,97 @@ use App\Models\PlatilloModel;
 
 class Carrito extends BaseController
 {
-    public function agregar($id_platillo)
+    // =================================================================
+    // 1. NUEVO: Mostrar pantalla intermedia para elegir la cantidad
+    // =================================================================
+    public function configurar($id_platillo)
     {
-        // 1. Iniciamos la sesión (nuestra libreta temporal)
         $session = session();
         
-        // Los dueños no pueden agregar productos al carrito
         if ($session->get('rol') === 'dueno') {
             return redirect()->to(base_url('panel_dueno'));
         }
-
-        // Seguridad: Verificamos si el usuario ha iniciado sesión
         if (!$session->get('isLoggedIn')) {
             return redirect()->to(base_url('login'))->with('error', 'Por favor, inicia sesión para poder agregar platillos al carrito.');
         }
 
-        // 2. Buscamos el platillo en la base de datos
+        $modeloPlatillo = new PlatilloModel();
+        $datos['platillo'] = $modeloPlatillo->find($id_platillo);
+        
+        if (!$datos['platillo']) return redirect()->to(base_url('locales'));
+
+        return view('configurar_pedido', $datos);
+    }
+
+    // =================================================================
+    // 2. MODIFICADO: Ahora recibe ID y cantidad por POST desde la vista
+    // =================================================================
+    public function agregar()
+    {
+        $session = session();
+        
+        if ($session->get('rol') === 'dueno') return redirect()->to(base_url('panel_dueno'));
+        if (!$session->get('isLoggedIn')) return redirect()->to(base_url('login'));
+
+        // Recibimos los datos del formulario de configuración
+        $id_platillo = $this->request->getPost('id_platillo');
+        $cantidad = (int) $this->request->getPost('cantidad');
+
+        if ($cantidad < 1) $cantidad = 1; // Seguridad por si intentan poner números negativos
+
         $modeloPlatillo = new PlatilloModel();
         $platillo = $modeloPlatillo->find($id_platillo);
 
-        // 3. Revisamos si ya existe un carrito creado en la libreta. Si no, creamos uno vacío.
+        if ($platillo) {
+            $carritoActual = $session->get('carrito') ?? [];
+            
+            // Generamos un ID único para la línea (ej. cart_5f4a6b)
+            // Esto es vital para poder eliminar un producto específico después
+            $id_linea = uniqid('cart_');
+
+            // Anotamos el platillo con su cantidad y subtotal
+            $carritoActual[] = [
+                'id_linea' => $id_linea,
+                'id'       => $platillo['id_platillo'],
+                'nombre'   => $platillo['nombre_platillo'],
+                'precio'   => $platillo['precio'],
+                'cantidad' => $cantidad,
+                'subtotal' => $platillo['precio'] * $cantidad,
+                'id_restaurante' => $platillo['id_restaurante'] 
+            ];
+
+            $session->set('carrito', $carritoActual);
+        }
+
+        // Regresamos al carrito para que vea lo que acaba de añadir
+        return redirect()->to(base_url('menu/' . $platillo['id_restaurante']))->with('success', '¡Platillo añadido a tu bolsa!');
+    }
+
+    // =================================================================
+    // 3. NUEVO: Función para eliminar un platillo de la bolsa
+    // =================================================================
+    public function eliminar($id_linea)
+    {
+        $session = session();
         $carritoActual = $session->get('carrito') ?? [];
 
-        // 4. Anotamos el platillo en nuestro arreglo del carrito
-        $carritoActual[] = [
-            'id'     => $platillo['id_platillo'],
-            'nombre' => $platillo['nombre_platillo'],
-            'precio' => $platillo['precio']
-        ];
+        foreach ($carritoActual as $indice => $item) {
+            if ($item['id_linea'] === $id_linea) {
+                unset($carritoActual[$indice]); // Borramos el elemento
+                break;
+            }
+        }
 
-        // 5. Guardamos la libreta actualizada en la memoria del sistema
+        // Reindexamos el arreglo para que no queden huecos en la memoria
+        $carritoActual = array_values($carritoActual);
         $session->set('carrito', $carritoActual);
 
-        // 6. Regresamos silenciosamente a la página anterior
-        return redirect()->back();
+        return redirect()->to(base_url('carrito'));
     }
+
+    // =================================================================
+    // 4. ORIGINAL: Ver carrito (Queda intacto)
+    // =================================================================
     public function ver()
     {
         $session = session();
@@ -50,33 +106,38 @@ class Carrito extends BaseController
         }
 
         $datos = [
-            // Le pasamos todo lo que haya en la libreta. Si está vacía, pasamos un arreglo vacío [].
             'carrito' => $session->get('carrito') ?? []
         ];
 
         return view('ver_carrito', $datos);
     }
+
+    // =================================================================
+    // 5. ORIGINAL MODIFICADO: Ajustamos matemáticas para cantidades
+    // =================================================================
     public function checkout()
-{
-    $session = session();
-    $carrito = $session->get('carrito') ?? [];
-    
-    // Si el carrito está vacío, lo mandamos a ver locales
-    if (empty($carrito)) {
-        return redirect()->to(base_url('locales'));
+    {
+        $session = session();
+        $carrito = $session->get('carrito') ?? [];
+        
+        if (empty($carrito)) {
+            return redirect()->to(base_url('locales'));
+        }
+
+        $total = 0;
+        $cantidad_articulos = 0;
+        
+        foreach ($carrito as $item) { 
+            $total += $item['subtotal']; // Usamos el subtotal en lugar del precio base
+            $cantidad_articulos += $item['cantidad']; // Sumamos la cantidad de piezas
+        }
+
+        $datos = [
+            'total' => $total,
+            'articulos' => $cantidad_articulos,
+            'total_articulos' => $cantidad_articulos 
+        ];
+
+        return view('checkout_pago', $datos);
     }
-
-    $total = 0;
-    foreach ($carrito as $item) { 
-        $total += $item['precio']; 
-    }
-
-    $datos = [
-        'total' => $total,
-        'articulos' => count($carrito),
-        'total_articulos' => count($carrito) // Para que el botón flotante no desaparezca
-    ];
-
-    return view('checkout_pago', $datos);
-}
 }

@@ -14,8 +14,11 @@ $routes->get('platillos/editar/(:num)', 'Platillos::editar/$1');
 $routes->post('platillos/actualizar/(:num)', 'Platillos::actualizar/$1');
 $routes->get('platillos/eliminar/(:num)', 'Platillos::eliminar/$1');
 $routes->get('menu/(:num)', 'Restaurantes::menu/$1');
-$routes->get('carrito/agregar/(:num)', 'Carrito::agregar/$1');
-$routes->get('carrito', 'Carrito::ver');
+$routes->get('carrito/configurar/(:num)', 'Carrito::configurar/$1'); // Pantalla para elegir cantidad
+$routes->post('carrito/agregar', 'Carrito::agregar');                // Guarda en sesión (Ahora es POST)
+$routes->get('carrito/eliminar/(:any)', 'Carrito::eliminar/$1');     // Borra un artículo
+$routes->get('carrito', 'Carrito::ver');                             // Ver la bolsa
+$routes->get('carrito/checkout', 'Carrito::checkout');
 $routes->get('login', 'Auth::login');
 $routes->get('registro', 'Auth::registro');
 $routes->post('auth/registrar', 'Auth::registrar');
@@ -46,3 +49,16 @@ $routes->post('admin/usuario/actualizar/(:num)', 'Admin::actualizar_usuario/$1')
 $routes->get('admin/usuario/eliminar/(:num)', 'Admin::eliminar_usuario/$1');
 $routes->get('usuario/perfil', 'Usuario::perfil');
 $routes->post('usuario/actualizar', 'Usuario::actualizar');
+// Rutas visuales de retorno para el cliente
+$routes->get('pedidos/exito_visual', 'Pedidos::exito_visual');
+$routes->get('pedidos/error_visual', 'Pedidos::error_visual');
+$routes->get('pedidos/pendiente_visual', 'Pedidos::pendiente_visual');
+$routes->post('pedidos/webhook', 'Pedidos::webhook');
+$routes->get('dueno/toggle_estatus', 'Restaurantes::toggle_estatus');
+$routes->get('dueno/vincular_mp', 'Restaurantes::vincular_mp'); // Esta será para la redirección de OAuth
+$routes->get('dueno/callback_mp', 'Restaurantes::callback_mp');
+$routes->post('auth/enviar_recuperacion', 'Auth::enviar_recuperacion');
+$routes->get('auth/restablecer/(:any)', 'Auth::restablecer/$1');
+$routes->post('auth/guardar_nueva_contrasena', 'Auth::guardar_nueva_contrasena');
+$routes->get('pedidos/obtener_nuevos_json', 'Pedidos::obtener_nuevos_json');
+$routes->get('pedidos/notificaciones_json', 'Pedidos::notificaciones_json');
