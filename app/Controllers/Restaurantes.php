@@ -161,7 +161,7 @@ class Restaurantes extends BaseController
         }
 
         $client_id = '1453561575379575';
-        $client_secret = 'pxASqLPtHE'; // Asegúrate de que esto se actualice si cambias de cuenta
+        $client_secret = 'pxASqLPtHE';
         
         // 🌟 CAMBIO: URL dinámica de retorno sin usar Ngrok
         $redirect_uri = base_url('dueno/callback_mp');

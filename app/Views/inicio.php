@@ -101,7 +101,7 @@ foreach($platillosQuery as $platillo) {
         <div class="hero-content">
             <h2>Los mejores antojitos, listos para recoger 🛍️</h2>
             <p>Encuentra taquerías, fondas y los restaurantes más deliciosos de tu zona. ¡Pide ahora en línea y pasa a recoger sin hacer filas!</p>
-            <button class="btn-hero" onclick="solicitarUbicacion()">📍 Buscar lugares cercanos</button>
+            <a href="<?= base_url('locales') ?>" class="btn-hero">🍽️ Ver todos los locales</a>
         </div>
     </div>
 
