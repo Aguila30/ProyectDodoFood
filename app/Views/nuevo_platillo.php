@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <title>Nuevo Platillo - DodoFood</title>
+    <link rel="icon" type="image/png" href="<?= base_url('img/dodo_icon.png') ?>">
     <link rel="stylesheet" href="<?= base_url('css/styles.css') ?>">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
@@ -58,7 +59,7 @@
 
             <div class="form-group">
                 <label>Precio ($)</label>
-                <input type="number" step="0.01" name="precio" class="form-control" required placeholder="50.00">
+                <input type="number" step="0.01" min="0" name="precio" class="form-control" required placeholder="50.00">
             </div>
             <div class="form-group">
                 <label>Foto del Platillo</label>

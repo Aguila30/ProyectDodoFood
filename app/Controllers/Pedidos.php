@@ -97,8 +97,6 @@ class Pedidos extends BaseController
                 "auto_return" => "approved"
             ]);
 
-            // OPTIMIZACIÓN: QUITAMOS el $session->remove('carrito') de aquí.
-            // Si el usuario cierra la pestaña de cobro, sus cosas siguen guardadas en la bolsa.
             
             return redirect()->to($preference->sandbox_init_point);
 

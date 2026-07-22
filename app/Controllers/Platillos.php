@@ -12,7 +12,6 @@ class Platillos extends BaseController
     {
         if (session('rol') !== 'dueno') return redirect()->to(base_url('login'));
         
-        // 🌟 CAMBIO DINÁMICO: Buscamos el local del dueño actual
         $resModel = new RestauranteModel();
         $negocio = $resModel->where('id_dueno', session('usuario_id'))->first();
         if (!$negocio) return redirect()->to(base_url('login'))->with('error', 'No tienes un local asignado.');

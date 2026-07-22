@@ -1,5 +1,5 @@
 <!-- app/Views/navbar.php -->
-
+ <link rel="icon" type="image/png" href="<?= base_url('img/dodo_realista.png?v=' . time()) ?>">
 <style>
     /* Estilos para el sistema de Notificaciones */
     .nav-user-links { display: flex; align-items: center; flex-wrap: wrap; justify-content: center; gap: 10px; }

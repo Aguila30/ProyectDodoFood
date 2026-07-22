@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <title>Registro - DodoFood</title>
+    <link rel="icon" type="image/png" href="<?= base_url('img/dodo_icon.png') ?>">
     <link rel="stylesheet" href="<?= base_url('css/styles.css?v=' . time()) ?>">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>

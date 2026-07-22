@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <title>Iniciar Sesión - DodoFood</title>
+    <link rel="icon" type="image/png" href="<?= base_url('img/dodo_realista.png') ?>">
     <link rel="stylesheet" href="<?= base_url('css/styles.css') ?>">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
@@ -10,12 +11,7 @@
         .login-wrapper { display: flex; align-items: center; justify-content: center; max-width: 1000px; margin: 40px auto; gap: 60px; padding: 20px; }
         .login-illustration { flex: 1; text-align: center; }
         .animated-scene { position: relative; height: 250px; width: 100%; overflow: hidden; margin-top: 20px; }
-        .scooter { font-size: 100px; color: #F77F00; position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%); animation: bounce 0.5s infinite alternate; z-index: 2; text-shadow: 2px 5px 10px rgba(0,0,0,0.1); }
-        .road { position: absolute; bottom: 15px; left: 0; width: 200%; height: 6px; background: linear-gradient(90deg, #b0bec5 50%, transparent 50%); background-size: 50px 100%; animation: moveRoad 0.6s linear infinite; }
-        .cloud { position: absolute; color: #CAF0F8; font-size: 50px; animation: moveCloud linear infinite; left: 100%; }
-        .cloud-1 { top: 30px; animation-duration: 6s; }
-        .cloud-2 { top: 80px; animation-duration: 9s; font-size: 40px; opacity: 0.7; animation-delay: 2s; }
-        .cloud-3 { top: 10px; animation-duration: 12s; font-size: 60px; opacity: 0.5; animation-delay: 4s; }
+        .dodo-logo { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 320px; z-index: 2; animation: pulseDodo 2.5s ease-in-out infinite; filter: drop-shadow(0 15px 25px rgba(193, 18, 31, 0.2)); }
 
         .login-card { background: white; flex: 1; padding: 40px; border-radius: 15px; max-width: 400px; border: none; box-shadow: 0 15px 35px rgba(193, 18, 31, 0.08); transition: transform 0.3s ease, box-shadow 0.3s ease; }
         .login-card:hover { transform: translateY(-5px); box-shadow: 0 20px 40px rgba(193, 18, 31, 0.12); }
@@ -35,9 +31,7 @@
         .btn-crear { display: block; text-align: center; background-color: #f8f9fa; color: #C1121F; border: 2px solid #C1121F; padding: 12px; border-radius: 8px; font-weight: bold; text-decoration: none; transition: 0.3s; }
         .btn-crear:hover { background-color: #C1121F; color: white; }
         
-        @keyframes bounce { 0% { bottom: 20px; } 100% { bottom: 35px; } }
-        @keyframes moveRoad { 0% { transform: translateX(0); } 100% { transform: translateX(-50px); } }
-        @keyframes moveCloud { 0% { left: 100%; } 100% { left: -30%; } }
+        @keyframes pulseDodo { 0%, 100% { transform: translate(-50%, -50%) scale(1); } 50% { transform: translate(-50%, -50%) scale(1.08); } }
 
         @media (max-width: 768px) {
             .login-wrapper { flex-direction: column; gap: 20px; }
@@ -48,7 +42,6 @@
 </head>
 <body class="fondo-animado">
 
-    <!-- 🌟 BARRA MAESTRA INYECTADA AQUÍ -->
     <?= $this->include('navbar') ?>
     
     <div class="login-wrapper">
@@ -56,11 +49,7 @@
             <h3 style="color: #C1121F; font-size: 2.2rem; margin-bottom: 10px;">¡Tu comida favorita,<br>a un clic!</h3>
             <p style="color: #555; font-size: 1.1rem;">Inicia sesión para pedir de los mejores locales.</p>
             <div class="animated-scene">
-                <i class="fas fa-cloud cloud cloud-1"></i>
-                <i class="fas fa-cloud cloud cloud-2"></i>
-                <i class="fas fa-cloud cloud cloud-3"></i>
-                <i class="fas fa-car-side scooter"></i>
-                <div class="road"></div>
+                <img src="<?= base_url('img/dodo_realista.png') ?>" alt="Dodo Logo" class="dodo-logo">
             </div>
         </div>
         <div class="login-card">

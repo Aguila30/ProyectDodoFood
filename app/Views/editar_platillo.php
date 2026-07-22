@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <title>Editar Platillo - DodoFood</title>
+    <link rel="icon" type="image/png" href="<?= base_url('img/dodo_icon.png') ?>">
     <link rel="stylesheet" href="<?= base_url('css/styles.css') ?>">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
@@ -17,14 +18,13 @@
     </style>
 </head>
 <body class="fondo-animado">
-    
-    <!-- 🌟 AQUÍ INYECTAMOS LA BARRA MAESTRA -->
+
     <?= $this->include('navbar') ?>
 
     <div class="edit-container">
         <h2 style="color: #C1121F; text-align: center; margin-top: 0;"><i class="fas fa-edit"></i> Editar Platillo</h2>
         
-        <form action="<?= base_url('platillos/actualizar/' . $platillo['id_platillo']) ?>" method="POST" enctype="multipart/form-data">
+        <form action="<?= base_url('platillos/actualizar/' . $platillo['id_platillo']) ?>" method="POST" enctype="multipart/form-data" onsubmit="return validarCategoria()">
             <div class="form-group">
                 <label>Nombre del Platillo</label>
                 <input type="text" name="nombre_platillo" class="form-control" value="<?= esc($platillo['nombre_platillo']) ?>" required>
@@ -53,12 +53,11 @@
             <div class="form-group">
                 <label for="nueva_categoria">O agrega una nueva categoría</label>
                 <input type="text" name="nueva_categoria" id="nueva_categoria" class="form-control" placeholder="Ej: Entradas, Desayunos...">
-                <small style="color: #777; display: block; margin-top: 5px;">Si escribes una nueva categoría, se ignorará la selección de arriba.</small>
             </div>
 
             <div class="form-group">
                 <label>Precio ($)</label>
-                <input type="number" step="0.01" name="precio" class="form-control" value="<?= esc($platillo['precio']) ?>" required>
+                <input type="number" step="0.01" min="0" name="precio" class="form-control" value="<?= esc($platillo['precio']) ?>" required>
             </div>
             <div class="form-group">
                 <label>Foto del Platillo (Dejar en blanco para conservar la actual)</label>
@@ -69,5 +68,18 @@
             <div style="text-align: center; margin-top: 25px;"><a href="<?= base_url('dueno/platillos') ?>" style="color: #e63946; text-decoration: none; font-weight: bold; font-size: 15px;"><i class="fas fa-arrow-left"></i> Cancelar y Volver</a></div>
         </form>
     </div>
+
+    <script>
+        function validarCategoria() {
+            var catSelect = document.getElementById('categoria').value;
+            var catNueva = document.getElementById('nueva_categoria').value.trim();
+            
+            if(catSelect === '' && catNueva === '') {
+                alert('Es obligatorio asignar una categoría al platillo. Por favor selecciona una de la lista o escribe una nueva.');
+                return false;
+            }
+            return true;
+        }
+    </script>
 </body>
 </html>
