@@ -65,11 +65,6 @@ foreach($platillosQuery as $platillo) {
             <button class="btn-filtrar-zona" onclick="solicitarUbicacion()"><i class="fas fa-street-view"></i> Buscar los más cercanos (2 km)</button>
         </div>
         
-        <div id="mapa-locales"></div>
-        <p id="mensaje-ubicacion" style="text-align: center; color: #666; font-size: 1.1rem; margin-bottom: 30px;">
-            No se han encontrado restaurantes. Por favor, concede el permiso de ubicación presionando el botón superior para buscar locales cercanos.
-        </p>
-
         <div id="filtro-categoria-container">
             <label for="filtroCategoria" style="font-weight: bold; color: #C1121F; margin-right: 10px; font-size: 16px;">Filtrar por categoría:</label>
             <select id="filtroCategoria" onchange="aplicarFiltroCategoria()">
@@ -110,6 +105,11 @@ foreach($platillosQuery as $platillo) {
             <?php endif; ?>
         </div>
         
+        <div id="mapa-locales" style="margin-top: 40px;"></div>
+        <p id="mensaje-ubicacion" style="text-align: center; color: #666; font-size: 1.1rem; margin-bottom: 30px;">
+            No se han encontrado restaurantes. Por favor, concede el permiso de ubicación presionando el botón superior para buscar locales cercanos.
+        </p>
+
         <div style="text-align: center; margin-top: 40px; margin-bottom: 20px;">
             <a href="<?= base_url('/') ?>" class="btn-filtrar-zona" style="text-decoration: none; color: #780000; background: #e0e0e0; box-shadow: none;"><i class="fas fa-arrow-left"></i> Volver al Inicio</a>
         </div>

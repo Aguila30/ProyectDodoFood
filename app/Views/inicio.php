@@ -112,12 +112,6 @@ foreach($platillosQuery as $platillo) {
             <button class="btn-filtrar-zona" onclick="solicitarUbicacion()"><i class="fas fa-street-view"></i> Ubicarme y mostrar cercanos</button>
         </div>
         
-        <div id="mapa-locales"></div>
-        
-        <p id="mensaje-ubicacion" style="text-align: center; color: #666; font-size: 1.1rem; margin-bottom: 30px;">
-            No se han encontrado restaurantes. Por favor, concede el permiso de ubicación presionando el botón superior para buscar locales cercanos.
-        </p>
-
         <div id="filtro-categoria-container">
             <label for="filtroCategoria" style="font-weight: bold; color: #C1121F; margin-right: 10px; font-size: 16px;">Filtrar por categoría:</label>
             <select id="filtroCategoria" onchange="aplicarFiltroCategoria()">
@@ -157,6 +151,12 @@ foreach($platillosQuery as $platillo) {
                 <?php endforeach; ?>
             <?php endif; ?>
         </div>
+        
+        <div id="mapa-locales" style="margin-top: 40px;"></div>
+        
+        <p id="mensaje-ubicacion" style="text-align: center; color: #666; font-size: 1.1rem; margin-bottom: 30px;">
+            No se han encontrado restaurantes. Por favor, concede el permiso de ubicación presionando el botón superior para buscar locales cercanos.
+        </p>
         <br>
         <div style="text-align: center;">
             <a href="<?= base_url('locales') ?>" class="btn-filtrar-zona" style="text-decoration: none;">Ver todos los restaurantes</a>
@@ -196,6 +196,7 @@ foreach($platillosQuery as $platillo) {
             <div class="social-icons">
                 <a href="https://www.facebook.com/share/19Kawc5NYc/" class="social-icon"><i class="fab fa-facebook-f"></i></a>
                 <a href="https://www.instagram.com/its_dodo_food?igsh=MWZra2ZnMnV2dGE5aQ==" class="social-icon"><i class="fab fa-instagram"></i></a>
+                <a href="mailto:dodofooddeliveryfast@gmail.com" class="social-icon" title="Soporte Técnico"><i class="fas fa-headset"></i></a>
             </div>
             <div class="footer-text">&copy; <?= date('Y') ?> DodoFood. Todos los derechos reservados. - Contacto 246 143 4577</div>
         </div>
